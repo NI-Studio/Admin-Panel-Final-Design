@@ -288,11 +288,45 @@
     }
 
     .top-title {
-      font-size: 22px;
+      font-size: clamp(17px, 2.2vw, 22px);
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
+    .top-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--pill);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-pill);
+      color: var(--ink);
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .side-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+    }
+
+    .side-backdrop.open { display: block; }
 
     .top-right {
       display: flex;
@@ -387,6 +421,91 @@
     }
 
     .pill-icon-btn:hover { border-color: var(--accent); }
+
+    /* Notification Dropdown */
+    .notif-wrap { position: relative; }
+
+    .notif-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 350px;
+      max-width: 90vw;
+      z-index: 80;
+      background: var(--pill);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--rad-lg);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      display: none;
+    }
+
+    .notif-dropdown.open { display: block; }
+
+    .notif-head {
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .notif-head-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+
+    .notif-mark-btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .notif-mark-btn:hover { text-decoration: underline; }
+
+    .notif-list {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .notif-item {
+      width: 100%;
+      padding: 11px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      transition: background 120ms var(--ease);
+    }
+
+    .notif-item:last-child { border-bottom: none; }
+    .notif-item:hover { background: var(--subtle); }
+
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .notif-dot.read { background: var(--ink-3); opacity: 0.4; }
+
+    .notif-foot {
+      padding: 10px 16px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .notif-foot button {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .notif-foot button:hover { text-decoration: underline; }
 
     .notif-badge {
       position: absolute;
@@ -582,6 +701,7 @@
     .split-grid > .card {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     /* Custom Pill Dropdown */
@@ -735,7 +855,14 @@
       align-items: stretch;
     }
 
-    .bottom-grid > .card { display: flex; flex-direction: column; margin-top: 0; }
+    .bottom-grid > .card { display: flex; flex-direction: column; margin-top: 0; min-width: 0; }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
 
     .list-row {
       padding: 12px 18px;
@@ -818,6 +945,9 @@
     .modal {
       width: 100%;
       max-width: 740px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
       background: var(--card);
       border-radius: var(--rad-xl);
       border: 1px solid var(--border-strong);
@@ -831,6 +961,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .modal-tabs {
@@ -839,6 +970,9 @@
       padding: 0 20px;
       border-bottom: 1px solid var(--border);
       background: var(--subtle);
+      overflow-x: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .mtab {
@@ -847,11 +981,89 @@
       font-weight: 600;
       color: var(--ink-2);
       border-bottom: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .mtab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    .modal-body { padding: 18px 20px; display: grid; gap: 14px; }
+    @keyframes einvoicePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(230, 95, 43, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(230, 95, 43, 0); }
+    }
+
+    .einvoice-req-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(230, 95, 43, 0.14);
+      color: var(--accent);
+      animation: einvoicePulse 1.8s infinite;
+    }
+
+    .einvoice-req-pill.issued {
+      background: var(--green-bg);
+      color: var(--green);
+      animation: none;
+    }
+
+    .einvoice-banner {
+      padding: 12px 14px;
+      border-radius: var(--rad-md);
+      border: 1px solid rgba(230, 95, 43, 0.35);
+      background: rgba(230, 95, 43, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .einvoice-banner.issued {
+      border-color: rgba(26, 156, 75, 0.35);
+      background: var(--green-bg);
+    }
+
+    .einvoice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 14px;
+      background: var(--pill);
+      border: 1px solid var(--border);
+      border-radius: var(--rad-md);
+    }
+
+    .einvoice-item-lbl { font-size: 11px; color: var(--ink-2); font-weight: 500; }
+    .einvoice-item-val { font-size: 12.5px; color: var(--ink); font-weight: 600; margin-top: 2px; word-break: break-word; }
+    .einvoice-full { grid-column: 1 / -1; }
+
+    .reason-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .reason-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--pill);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-2);
+    }
+    .reason-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .reason-alert {
+      padding: 10px 14px;
+      border-radius: var(--rad-md);
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 12.5px;
+    }
+
+    .modal-body { padding: 18px 20px; display: grid; gap: 14px; overflow-y: auto; }
 
     .modal-foot {
       padding: 13px 20px;
@@ -965,29 +1177,51 @@
     @media (max-width: 1150px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .split-grid, .bottom-grid { grid-template-columns: 1fr; }
+      .top-search { width: 220px; }
     }
 
     @media (max-width: 900px) {
-      .sidebar { position: static; width: 100%; height: auto; }
-      .topbar { left: 0; position: sticky; padding: 0 16px; }
-      .main { margin-left: 0; padding: 24px 16px 40px; }
+      .mobile-menu-btn { display: grid; }
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 220ms var(--ease);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .topbar { left: 0; padding: 0 16px; height: 64px; }
+      .main { margin-left: 0; padding: 82px 16px 40px; }
       .top-search { width: 180px; }
       .steps-track { grid-template-columns: repeat(3, 1fr); gap: 12px; }
       .step-node::before { display: none; }
     }
 
-    @media (max-width: 600px) {
-      .kpi-grid { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .kpi-grid, .settings-grid { grid-template-columns: 1fr; }
       .top-search-wrap, .profile-pill-meta { display: none; }
+      .profile-pill { padding: 4px; }
+      .card-head { padding: 14px 16px; }
+      .gauge-stats { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .page-btns { flex-wrap: wrap; }
+      .modal-body, .modal-head, .modal-foot { padding-left: 16px; padding-right: 16px; }
+      .einvoice-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 420px) {
+      .steps-track { grid-template-columns: repeat(2, 1fr); }
+      .top-right { gap: 8px; }
+      .pill-icon-btn { width: 36px; height: 36px; }
+      .profile-pill { height: 36px; }
+      .profile-avatar { width: 26px; height: 26px; }
     }
   </style>
 </head>
 <body>
 
   <input type="file" id="certUploadInput" accept=".pdf" style="display:none" />
+  <div class="side-backdrop" id="sideBackdrop" onclick="closeMobileSidebar()"></div>
 
   <!-- Fixed Black Left Sidebar (index 3) -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="side-brand">
       <span class="brand-word"><span class="y">e</span>stamp<span class="y">+</span></span>
       <span style="font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:4px; background:#232730; color:#F5C518;">ADMIN</span>
@@ -1078,7 +1312,12 @@
 
   <!-- Fixed Integrated Top Header (index 8) -->
   <header class="topbar">
-    <h1 class="top-title" id="topPageTitle">Dashboard</h1>
+    <div class="top-left-group">
+      <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open navigation">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h1 class="top-title" id="topPageTitle">Dashboard</h1>
+    </div>
 
     <div class="top-right">
       <div class="top-search-wrap" id="globalSearchWrap">
@@ -1093,10 +1332,13 @@
         <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
 
-      <button type="button" class="pill-icon-btn" onclick="switchView('orders', 'Orders')" aria-label="Notifications">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span class="notif-badge num" id="notifCount">2</span>
-      </button>
+      <div class="notif-wrap" id="notifWrap">
+        <button type="button" class="pill-icon-btn" id="notifBtn" onclick="toggleNotifDropdown(event)" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge num" id="notifCount">2</span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown"></div>
+      </div>
 
       <div class="profile-pill">
         <div class="profile-avatar" aria-label="Default profile">
@@ -1118,8 +1360,6 @@
       <div class="section-head">
         <h2 class="section-title">Overview</h2>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-accent" onclick="openSimulateModal()">+ Simulate Order</button>
-          <button type="button" class="btn btn-pill" onclick="runAutoCancelRule()">Run 1st-Time Auto-Cancel</button>
           <div class="custom-select" id="periodDropdown" style="min-width:136px;">
             <button type="button" class="custom-select-trigger" id="periodTrigger">
               <span id="periodLabel">Last 30 days</span>
@@ -1216,7 +1456,6 @@
                   <th>Customer</th>
                   <th>Due / Date</th>
                   <th>Status</th>
-                  <th>Progress</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -1309,7 +1548,6 @@
             <div class="card-title">All Stamping Orders</div>
             <div class="card-sub">Manage orders, flag incomplete documents, upload certificates, or delete records</div>
           </div>
-          <button type="button" class="btn btn-accent" onclick="openSimulateModal()">+ Simulate Order</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -1320,7 +1558,6 @@
                 <th>Amount</th>
                 <th>Account &amp; Payment Rule</th>
                 <th>Status</th>
-                <th>Progress</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -1339,7 +1576,6 @@
             <div class="card-title">Incomplete &amp; Failed Payments</div>
             <div class="card-sub">1st-time unpaid orders auto-cancel; 2nd-time orders in same account stay open</div>
           </div>
-          <button type="button" class="btn btn-accent" onclick="runAutoCancelRule()">Run 1st-Time Auto-Cancel</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -1446,13 +1682,22 @@
 
     <!-- 7. ACTIVITY LOG VIEW -->
     <section class="view" id="view-logs">
-      <div class="card" id="fullLogsList"></div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Activity Log</div>
+            <div class="card-sub">Immutable 7-year LHDN compliance audit trail</div>
+          </div>
+        </div>
+        <div id="fullLogsList"></div>
+        <div class="pagination-bar" id="logsPager"></div>
+      </div>
     </section>
 
     <!-- 8. SETTINGS & ROLES VIEW -->
     <section class="view" id="view-settings">
       <div class="card card-pad">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;">
+        <div class="settings-grid">
           <div class="field">
             <label>1st-Time Unpaid Auto-Cancel Timeout</label>
             <input class="input" type="text" value="24 Hours (Auto-cancel enabled for 1st-time orders)" />
@@ -1489,10 +1734,36 @@
       <div class="modal-tabs" id="modalTabs">
         <button type="button" class="mtab active" data-mtab="overview">Progress &amp; Details</button>
         <button type="button" class="mtab" data-mtab="docs">Document &amp; Stamp</button>
-        <button type="button" class="mtab" data-mtab="note">Internal Note</button>
+        <button type="button" class="mtab" data-mtab="einvoice" id="mtabEinvoice">E-Invoice LHDN</button>
       </div>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <!-- Incomplete Payment Reason Modal -->
+  <div class="modal-backdrop" id="incompletePayModal" style="z-index: 85;">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <strong>Incomplete Payment</strong>
+        <button type="button" class="btn btn-pill" onclick="closeIncompletePayModal()">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="incompletePayReason">Reason for Incomplete Payment</label>
+          <input class="input" id="incompletePayReason" type="text" placeholder="e.g. Payment amount short, receipt unclear..." />
+        </div>
+        <div class="reason-chip-row">
+          <button type="button" class="reason-chip" onclick="setIncompletePayReason('Payment amount short / mismatch')">Amount short</button>
+          <button type="button" class="reason-chip" onclick="setIncompletePayReason('FPX / DuitNow transfer failed')">Transfer failed</button>
+          <button type="button" class="reason-chip" onclick="setIncompletePayReason('Payment proof / receipt unclear')">Receipt unclear</button>
+          <button type="button" class="reason-chip" onclick="setIncompletePayReason('Awaiting balance settlement')">Awaiting balance</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-pill" onclick="closeIncompletePayModal()">Cancel</button>
+        <button type="button" class="btn btn-accent" onclick="confirmIncompletePayment()">Confirm</button>
+      </div>
     </div>
   </div>
 
@@ -1539,11 +1810,11 @@
   <script>
     // ── Data Store ──
     let orders = [
-      { id: 895, customer: 'naqibimannn', email: 'naqibimannn@gmail.com', docType: 'Tenancy Agreement', amount: 80.00, stampDuty: 60.00, processingFee: 20.00, paid: true, isFirstOrder: false, status: 'New', gateway: 'FPX', date: '24 Nov 2026', step: 3, progress: 50, note: '2nd order linked to existing account without overwriting password.' },
-      { id: 894, customer: 'Siti Nurhaliza', email: 'siti.nur@company.my', docType: 'Service Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: true, isFirstOrder: true, status: 'Sent to LHDN', gateway: 'DuitNow QR', date: '24 Nov 2026', step: 4, progress: 68, note: '1st-time payment verified. Account auto-created.' },
-      { id: 893, customer: 'naqibimannn', email: 'naqibimannn@gmail.com', docType: 'NDA Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: false, isFirstOrder: false, status: 'Awaiting Payment', gateway: 'FPX', date: '23 Nov 2026', step: 2, progress: 35, note: '2nd payment in same account — protected from auto-cancel.' },
-      { id: 892, customer: 'Farid Kamil', email: 'farid.k@gmail.com', docType: 'Loan Agreement', amount: 55.00, stampDuty: 35.00, processingFee: 20.00, paid: false, isFirstOrder: true, status: 'Auto-Cancelled', gateway: 'Card', date: '22 Nov 2026', step: 1, progress: 15, note: '1st-time order unpaid past 24h timeout — auto-cancelled.' },
-      { id: 891, customer: 'Amira Othman', email: 'amira@studio.my', docType: 'General Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: true, isFirstOrder: true, status: 'Completed', gateway: 'CHIP Collect', date: '21 Nov 2026', step: 6, progress: 100, adjNo: 'LHDN-2026-891004', note: 'Stamp certificate uploaded & synced.' }
+      { id: 895, customer: 'naqibimannn', email: 'naqibimannn@gmail.com', docType: 'Tenancy Agreement', amount: 80.00, stampDuty: 60.00, processingFee: 20.00, paid: true, isFirstOrder: false, status: 'New', gateway: 'FPX', date: '24 Nov 2026', step: 3, progress: 50, eInvoice: { requested: true, issued: false, entityName: 'Naqib Iman Sdn Bhd', tin: 'C25849102030', regNo: '202101045821 (1446121-K)', msic: '68101 · Real Estate', email: 'naqibimannn@gmail.com', phone: '+60 11-1208 5054', address: 'No. 18, Jalan Sentral 3, Taman Sentral, 47500 Subang Jaya, Selangor' } },
+      { id: 894, customer: 'Siti Nurhaliza', email: 'siti.nur@company.my', docType: 'Service Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: true, isFirstOrder: true, status: 'Sent to LHDN', gateway: 'DuitNow QR', date: '24 Nov 2026', step: 4, progress: 68, eInvoice: { requested: true, issued: false, entityName: 'SNP Productions Sdn Bhd', tin: 'C11294857010', regNo: '201801022910 (1284930-M)', msic: '90001 · Creative Arts', email: 'accounts@company.my', phone: '+60 12-345 6789', address: 'Level 12, Menara Mustapha Kamal, 47820 Petaling Jaya, Selangor' } },
+      { id: 893, customer: 'naqibimannn', email: 'naqibimannn@gmail.com', docType: 'NDA Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: false, isFirstOrder: false, status: 'Awaiting Payment', gateway: 'FPX', date: '23 Nov 2026', step: 2, progress: 35, eInvoice: { requested: false } },
+      { id: 892, customer: 'Farid Kamil', email: 'farid.k@gmail.com', docType: 'Loan Agreement', amount: 55.00, stampDuty: 35.00, processingFee: 20.00, paid: false, isFirstOrder: true, status: 'Auto-Cancelled', gateway: 'Card', date: '22 Nov 2026', step: 1, progress: 15, eInvoice: { requested: false } },
+      { id: 891, customer: 'Amira Othman', email: 'amira@studio.my', docType: 'General Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: true, isFirstOrder: true, status: 'Completed', gateway: 'CHIP Collect', date: '21 Nov 2026', step: 6, progress: 100, adjNo: 'LHDN-2026-891004', eInvoice: { requested: true, issued: true, entityName: 'Amira Studio Enterprise', tin: 'IG19482736100', regNo: '940512-14-5822', msic: '74101 · Design Activities', email: 'amira@studio.my', phone: '+60 19-888 2211', address: 'Unit 5-02, Plaza Damas, Sri Hartamas, 50480 Kuala Lumpur' } }
     ];
 
     let activeUsers = [
@@ -1576,7 +1847,7 @@
     let currentModalTab = 'overview';
 
     const PAGE_SIZE = 4;
-    const pageState = { fullOrders: 1, unpaid: 1, users: 1, rates: 1, invoices: 1 };
+    const pageState = { fullOrders: 1, unpaid: 1, users: 1, rates: 1, invoices: 1, logs: 1 };
 
     function buildGaugeTicks() {
       const g = document.getElementById('gaugeTicks');
@@ -1599,10 +1870,21 @@
       g.innerHTML = html;
     }
 
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sideBackdrop').classList.toggle('open');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sideBackdrop').classList.remove('open');
+    }
+
     function switchView(viewId, titleText) {
       document.querySelectorAll('.side-link').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${viewId}`));
       if (titleText) document.getElementById('topPageTitle').textContent = titleText;
+      closeMobileSidebar();
     }
 
     document.querySelectorAll('.side-link').forEach(btn => {
@@ -1640,15 +1922,15 @@
 
     function goToPage(key, page) { pageState[key] = page; renderAll(); }
 
-    function paginateAndRender(key, items, bodyId, pagerId, rowRenderer, emptyHtml) {
+    function paginateAndRender(key, items, bodyId, pagerId, rowRenderer, emptyHtml, pageSize = PAGE_SIZE) {
       const total = items.length;
-      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
       if (pageState[key] > totalPages) pageState[key] = totalPages;
       if (pageState[key] < 1) pageState[key] = 1;
 
       const current = pageState[key];
-      const start = (current - 1) * PAGE_SIZE;
-      const slice = items.slice(start, start + PAGE_SIZE);
+      const start = (current - 1) * pageSize;
+      const slice = items.slice(start, start + pageSize);
 
       document.getElementById(bodyId).innerHTML = slice.length
         ? slice.map((item, idx) => rowRenderer(item, start + idx)).join('')
@@ -1707,11 +1989,9 @@
           <td><strong>${o.customer}</strong></td>
           <td class="num nowrap">${o.date}</td>
           <td class="nowrap"><span class="badge ${badgeClass(o.status)}">${o.status}</span></td>
-          <td class="nowrap">${progressRingHtml(o.progress, o.status)}</td>
           <td class="nowrap">
             <div class="action-cell">
               <button type="button" class="btn btn-pill" onclick="openOrderModal(${o.id})">Manage</button>
-              <button type="button" class="btn btn-amber" onclick="markIncompleteDoc(${o.id})">Incomplete Doc</button>
               <button type="button" class="btn btn-red" onclick="deleteOrder(${o.id})">Delete</button>
             </div>
           </td>
@@ -1731,11 +2011,9 @@
           <td class="num nowrap"><strong>RM ${o.amount.toFixed(2)}</strong><div class="rule-note">${o.paid ? 'Paid · ' + o.gateway : 'Unpaid'}</div></td>
           <td class="nowrap"><span class="badge ${o.isFirstOrder && !o.paid ? 'red' : 'grey'}">${ruleText}</span></td>
           <td class="nowrap"><span class="badge ${badgeClass(o.status)}">${o.status}</span></td>
-          <td class="nowrap">${progressRingHtml(o.progress, o.status)}</td>
           <td class="nowrap">
             <div class="action-cell">
               <button type="button" class="btn btn-pill" onclick="openOrderModal(${o.id})">Manage</button>
-              <button type="button" class="btn btn-amber" onclick="markIncompleteDoc(${o.id})">Incomplete Doc</button>
               <button type="button" class="btn btn-red" onclick="deleteOrder(${o.id})">Delete</button>
             </div>
           </td>
@@ -1747,10 +2025,10 @@
       const dashFiltered = orders.filter(o => dashStatusFilter === 'all' || o.status === dashStatusFilter).slice(0, 4);
       document.getElementById('dashOrdersBody').innerHTML = dashFiltered.length
         ? dashFiltered.map(dashOrderRowHtml).join('')
-        : '<tr><td colspan="6" style="text-align:center; color:var(--ink-2); padding:24px;">No matching orders.</td></tr>';
+        : '<tr><td colspan="5" style="text-align:center; color:var(--ink-2); padding:24px;">No matching orders.</td></tr>';
 
       paginateAndRender('fullOrders', orders, 'fullOrdersBody', 'fullOrdersPager', fullOrderRowHtml,
-        '<tr><td colspan="7" style="text-align:center; color:var(--ink-2); padding:24px;">No orders found.</td></tr>');
+        '<tr><td colspan="6" style="text-align:center; color:var(--ink-2); padding:24px;">No orders found.</td></tr>');
     }
 
     function renderUnpaidTable() {
@@ -1836,7 +2114,8 @@
         </div>
       `;
       document.getElementById('dashLogsList').innerHTML = activityLogs.slice(0, 4).map(htmlFn).join('');
-      document.getElementById('fullLogsList').innerHTML = activityLogs.map(htmlFn).join('');
+      paginateAndRender('logs', activityLogs, 'fullLogsList', 'logsPager', htmlFn,
+        '<div style="padding:24px; text-align:center; color:var(--ink-2);">No activity logs yet.</div>', 7);
     }
 
     // ── Admin Actions ──
@@ -1848,11 +2127,22 @@
     function markIncompleteDoc(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
-      o.status = 'Incomplete Document';
-      o.step = 2;
-      o.progress = 35;
-      addLog(`Order #${id} Marked Incomplete Document`, `Admin flagged ${o.customer}'s uploaded file for correction.`, 'amber');
-      showToast(`Order #${id} marked as Incomplete Document.`);
+      if (o.status === 'Incomplete Document') {
+        o.status = o.prevStatus || 'New';
+        o.step = o.prevStep || 3;
+        o.progress = o.prevProgress || 50;
+        addLog(`Order #${id} Incomplete Doc Cancelled`, `Admin cancelled Incomplete Document status for ${o.customer}.`, 'accent');
+        showToast(`Incomplete Document cancelled for Order #${id}.`);
+      } else {
+        o.prevStatus = o.status;
+        o.prevStep = o.step;
+        o.prevProgress = o.progress;
+        o.status = 'Incomplete Document';
+        o.step = 2;
+        o.progress = 35;
+        addLog(`Order #${id} Marked Incomplete Document`, `Admin flagged ${o.customer}'s uploaded file for correction.`, 'amber');
+        showToast(`Order #${id} marked as Incomplete Document.`);
+      }
     }
 
     function deleteOrder(id) {
@@ -1964,6 +2254,14 @@
       document.getElementById('modalOrderPill').textContent = `#${o.id} · ${o.customer}`;
       document.querySelectorAll('.mtab').forEach(t => t.classList.toggle('active', t.dataset.mtab === currentModalTab));
 
+      const einvTab = document.getElementById('mtabEinvoice');
+      const einv = o.eInvoice || { requested: false };
+      if (einv.requested) {
+        einvTab.innerHTML = `E-Invoice LHDN <span class="einvoice-req-pill ${einv.issued ? 'issued' : ''}">${einv.issued ? 'Issued' : 'Requested'}</span>`;
+      } else {
+        einvTab.innerHTML = 'E-Invoice LHDN';
+      }
+
       const body = document.getElementById('modalBody');
       if (currentModalTab === 'overview') {
         body.innerHTML = `
@@ -1972,12 +2270,13 @@
             <span>Email: <strong>${o.email}</strong></span>
             <span class="num">Duty: <strong>RM ${o.stampDuty.toFixed(2)}</strong> · Fee: <strong>RM ${o.processingFee.toFixed(2)}</strong></span>
           </div>
+          ${o.incompletePayReason ? `<div class="reason-alert"><strong>Incomplete Payment Reason:</strong> ${o.incompletePayReason}</div>` : ''}
         `;
       } else if (currentModalTab === 'docs') {
         body.innerHTML = `
           <div style="padding:14px; background:var(--pill); border:1px solid var(--border); border-radius:var(--rad-md); display:flex; justify-content:space-between; align-items:center;">
             <div><strong>Customer Document</strong><div class="rule-note">${o.docType} (PDF)</div></div>
-            <button type="button" class="btn btn-pill" onclick="showToast('Downloading customer document for #${o.id}...')">Download</button>
+            <button type="button" class="btn btn-pill" onclick="downloadOrderDocument(${o.id})">Download</button>
           </div>
           <div style="padding:14px; background:var(--pill); border:1px solid var(--border); border-radius:var(--rad-md); display:flex; justify-content:space-between; align-items:center;">
             <div><strong>LHDN Stamp Certificate</strong><div class="rule-note">${o.adjNo ? o.adjNo : 'Pending manual upload'}</div></div>
@@ -1985,19 +2284,44 @@
           </div>
         `;
       } else {
-        body.innerHTML = `
-          <div class="field">
-            <label for="adminNoteInput">Internal Admin Note</label>
-            <input class="input" id="adminNoteInput" type="text" value="${o.note || ''}" />
-          </div>
-        `;
+        if (einv.requested) {
+          body.innerHTML = `
+            <div class="einvoice-banner ${einv.issued ? 'issued' : ''}">
+              <div>
+                <div style="font-size:13px; font-weight:700; color:${einv.issued ? 'var(--green)' : 'var(--accent)'};">
+                  ${einv.issued ? 'LHDN e-Invoice Issued & Sent' : 'Customer Requested LHDN e-Invoice'}
+                </div>
+                <div class="rule-note">${einv.issued ? 'Validated MyInvois e-Invoice has been emailed to the client.' : 'Client submitted tax details for official MyInvois e-Invoice.'}</div>
+              </div>
+              ${einv.issued
+                ? `<button type="button" class="btn btn-pill" onclick="showToast('Downloading LHDN e-Invoice for #${o.id}...')">Download e-Invoice</button>`
+                : `<button type="button" class="btn btn-accent" onclick="issueEinvoice(${o.id})">Issue &amp; Send e-Invoice</button>`}
+            </div>
+            <div class="einvoice-grid">
+              <div><div class="einvoice-item-lbl">Company / Full Name</div><div class="einvoice-item-val">${einv.entityName}</div></div>
+              <div><div class="einvoice-item-lbl">TIN Number (LHDN)</div><div class="einvoice-item-val num">${einv.tin}</div></div>
+              <div><div class="einvoice-item-lbl">IC / SSM Registration No.</div><div class="einvoice-item-val num">${einv.regNo}</div></div>
+              <div><div class="einvoice-item-lbl">MSIC / Business Activity</div><div class="einvoice-item-val">${einv.msic}</div></div>
+              <div><div class="einvoice-item-lbl">e-Invoice Email</div><div class="einvoice-item-val">${einv.email}</div></div>
+              <div><div class="einvoice-item-lbl">Contact Phone</div><div class="einvoice-item-val num">${einv.phone}</div></div>
+              <div class="einvoice-full"><div class="einvoice-item-lbl">Billing Address</div><div class="einvoice-item-val">${einv.address}</div></div>
+            </div>
+          `;
+        } else {
+          body.innerHTML = `
+            <div style="padding:24px; text-align:center; background:var(--pill); border:1px solid var(--border); border-radius:var(--rad-md); color:var(--ink-2);">
+              <strong style="display:block; color:var(--ink); margin-bottom:4px;">No LHDN e-Invoice Requested</strong>
+              Customer did not request an official LHDN e-Invoice for Order #${o.id}.
+            </div>
+          `;
+        }
       }
 
       document.getElementById('modalFoot').innerHTML = `
-        <button type="button" class="btn btn-amber" onclick="markIncompleteDoc(${o.id}); closeOrderModal();">Incomplete Doc</button>
-        <button type="button" class="btn btn-pill" onclick="sendToLhdn(${o.id})">Send to LHDN</button>
+        <button type="button" class="btn ${o.status === 'Incomplete Document' ? 'btn-pill' : 'btn-amber'}" onclick="markIncompleteDoc(${o.id}); renderOrderModalBody();">${o.status === 'Incomplete Document' ? 'Cancel Incomplete' : 'Incomplete Doc'}</button>
+        <button type="button" class="btn btn-red" onclick="openIncompletePayModal(${o.id})">Incomplete Payment</button>
+        <button type="button" class="btn btn-pill" onclick="downloadOrderDocument(${o.id})">Download Document</button>
         <button type="button" class="btn btn-green" onclick="triggerCertUpload(${o.id})">Upload Stamp Cert</button>
-        <button type="button" class="btn btn-accent" onclick="saveOrderNote(${o.id})">Save</button>
       `;
     }
 
@@ -2007,26 +2331,62 @@
 
     function closeOrderModal() { document.getElementById('orderModal').classList.remove('open'); }
 
-    function saveOrderNote(id) {
+    let incompletePayTargetId = null;
+
+    function openIncompletePayModal(id) {
+      incompletePayTargetId = id;
       const o = orders.find(x => x.id === id);
-      const noteEl = document.getElementById('adminNoteInput');
-      if (o && noteEl) {
-        o.note = noteEl.value;
-        addLog(`Note Updated (#${id})`, `Admin updated internal note on Order #${id}.`, 'accent');
-      }
-      closeOrderModal();
-      showToast(`Order #${id} saved.`);
+      document.getElementById('incompletePayReason').value = (o && o.incompletePayReason) ? o.incompletePayReason : '';
+      document.getElementById('incompletePayModal').classList.add('open');
+      setTimeout(() => document.getElementById('incompletePayReason').focus(), 50);
     }
 
-    function sendToLhdn(id) {
+    function closeIncompletePayModal() {
+      document.getElementById('incompletePayModal').classList.remove('open');
+      incompletePayTargetId = null;
+    }
+
+    function setIncompletePayReason(text) {
+      document.getElementById('incompletePayReason').value = text;
+    }
+
+    function confirmIncompletePayment() {
+      const o = orders.find(x => x.id === incompletePayTargetId);
+      if (!o) return;
+      const reason = document.getElementById('incompletePayReason').value.trim();
+      if (!reason) {
+        showToast('Please enter a reason for incomplete payment.');
+        return;
+      }
+      o.paid = false;
+      o.status = 'Awaiting Payment';
+      o.step = 2;
+      o.progress = 35;
+      o.incompletePayReason = reason;
+      addLog(`Order #${o.id} Marked Incomplete Payment`, `Reason: ${reason}`, 'amber');
+      closeIncompletePayModal();
+      renderOrderModalBody();
+      showToast(`Order #${o.id} marked as Incomplete Payment.`);
+    }
+
+    function issueEinvoice(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o || !o.eInvoice) return;
+      o.eInvoice.issued = true;
+      addLog(`LHDN e-Invoice Issued (#${id})`, `Issued MyInvois e-Invoice to ${o.eInvoice.entityName} (${o.eInvoice.tin}).`, 'green');
+      renderOrderModalBody();
+      showToast(`LHDN e-Invoice issued & sent for #${id}.`);
+    }
+
+    function downloadOrderDocument(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
       o.status = 'Sent to LHDN';
       o.step = 4;
       o.progress = 68;
-      addLog(`Order #${id} Sent to LHDN`, `Processing staff submitted documents manually to LHDN.`, 'accent');
-      closeOrderModal();
-      showToast(`Order #${id} updated to Sent to LHDN.`);
+      addLog(`Document Downloaded & Sent to LHDN (#${id})`, `Admin downloaded ${o.docType} and updated progress to Sent to LHDN.`, 'accent');
+      renderOrderModalBody();
+      showToast(`Downloading document for #${id} · Status updated to Sent to LHDN.`);
     }
 
     function triggerCertUpload(id) { uploadTargetOrderId = id; document.getElementById('certUploadInput').click(); }
@@ -2149,8 +2509,75 @@
 
     searchInput.addEventListener('input', () => renderSearchDropdown(searchInput.value.trim()));
     searchInput.addEventListener('focus', () => { if (searchInput.value.trim()) renderSearchDropdown(searchInput.value.trim()); });
-    document.addEventListener('click', e => { if (!searchWrap.contains(e.target)) closeSearchDropdown(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearchDropdown(); });
+    document.addEventListener('click', e => {
+      if (!searchWrap.contains(e.target)) closeSearchDropdown();
+      if (!notifWrap.contains(e.target)) closeNotifDropdown();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeSearchDropdown();
+        closeNotifDropdown();
+      }
+    });
+
+    // ── Notification Dropdown ──
+    const notifWrap = document.getElementById('notifWrap');
+    const notifDropdown = document.getElementById('notifDropdown');
+    let notifReadAll = false;
+
+    function closeNotifDropdown() { notifDropdown.classList.remove('open'); }
+
+    function toggleNotifDropdown(e) {
+      e.stopPropagation();
+      closeSearchDropdown();
+      const willOpen = !notifDropdown.classList.contains('open');
+      if (willOpen) renderNotifDropdown();
+      notifDropdown.classList.toggle('open', willOpen);
+    }
+
+    function markAllNotifsRead() {
+      notifReadAll = true;
+      document.getElementById('notifCount').style.display = 'none';
+      renderNotifDropdown();
+      showToast('All notifications marked as read.');
+    }
+
+    function openNotifItem(orderId) {
+      closeNotifDropdown();
+      if (orderId) openOrderModal(orderId);
+      else switchView('logs', 'Activity Log');
+    }
+
+    function renderNotifDropdown() {
+      const items = orders.slice(0, 5).map((o, idx) => {
+        const isUnread = !notifReadAll && idx < 2;
+        return `
+          <button type="button" class="notif-item" onclick="openNotifItem(${o.id})">
+            <span class="notif-dot ${isUnread ? '' : 'read'}"></span>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; gap:8px;">
+                <strong style="font-size:12.5px; color:var(--ink);">Order #${o.id} · ${o.status}</strong>
+                <span class="num" style="font-size:11px; color:var(--ink-3);">${o.date}</span>
+              </div>
+              <div style="font-size:11.5px; color:var(--ink-2); margin-top:2px;">${o.customer} — ${o.docType} (RM ${o.amount.toFixed(2)})</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      notifDropdown.innerHTML = `
+        <div class="notif-head">
+          <span class="notif-head-title">Notifications</span>
+          <button type="button" class="notif-mark-btn" onclick="markAllNotifsRead()">Mark all read</button>
+        </div>
+        <div class="notif-list">
+          ${items || '<div style="padding:18px; text-align:center; color:var(--ink-2);">No notifications.</div>'}
+        </div>
+        <div class="notif-foot">
+          <button type="button" onclick="closeNotifDropdown(); switchView('orders', 'Orders');">View all orders</button>
+        </div>
+      `;
+    }
 
     // ── Dark / Light Theme Toggle ──
     const sunSvg = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
