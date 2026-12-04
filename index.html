@@ -1299,10 +1299,6 @@
     </nav>
 
     <div class="side-footer">
-      <button type="button" class="side-portal-btn" onclick="window.open('index.html', '_blank')">
-        <span>Customer Portal</span>
-        <span style="color:var(--yellow);">Open</span>
-      </button>
       <button type="button" class="side-logout" onclick="showToast('Admin session ended.')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         Sign out
@@ -1614,7 +1610,7 @@
                 <th>Email &amp; Phone</th>
                 <th>Account Origin</th>
                 <th>Total Orders</th>
-                <th>Password State</th>
+                <th>Account Status</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -1696,26 +1692,100 @@
 
     <!-- 8. SETTINGS & ROLES VIEW -->
     <section class="view" id="view-settings">
-      <div class="card card-pad">
-        <div class="settings-grid">
-          <div class="field">
-            <label>1st-Time Unpaid Auto-Cancel Timeout</label>
-            <input class="input" type="text" value="24 Hours (Auto-cancel enabled for 1st-time orders)" />
-          </div>
-          <div class="field">
-            <label>Repeat Customer Unpaid Policy</label>
-            <input class="input" type="text" value="Keep Open (2nd+ payment in same account does not auto-cancel)" disabled />
-          </div>
-          <div class="field">
-            <label>Admin Roles Configured</label>
-            <input class="input" type="text" value="Super Admin (Ruzaini), Processing Staff (Aina)" />
-          </div>
-          <div class="field">
-            <label>LHDN Submission Mode</label>
-            <input class="input" type="text" value="Manual LHDN Submission + Stamp Certificate Upload" disabled />
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Change Email</div>
+            <div class="card-sub">Update your admin login email address</div>
           </div>
         </div>
-        <button type="button" class="btn btn-accent" onclick="showToast('Admin settings saved.')">Save Settings</button>
+        <div class="card-pad">
+          <div class="settings-grid" style="grid-template-columns:1fr;">
+            <div class="field">
+              <label for="settingEmail">Admin Email</label>
+              <input class="input" id="settingEmail" type="email" value="ruzaini@estamp.my" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-accent" onclick="saveAdminEmail()">Update Email</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Change Password</div>
+            <div class="card-sub">Update your admin account password</div>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="settings-grid">
+            <div class="field" style="grid-column:1 / -1;">
+              <label for="settingCurrentPw">Current Password</label>
+              <input class="input" id="settingCurrentPw" type="password" placeholder="Enter current password" />
+            </div>
+            <div class="field">
+              <label for="settingNewPw">New Password</label>
+              <input class="input" id="settingNewPw" type="password" placeholder="Enter new password" />
+            </div>
+            <div class="field">
+              <label for="settingConfirmPw">Confirm New Password</label>
+              <input class="input" id="settingConfirmPw" type="password" placeholder="Confirm new password" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-accent" onclick="saveAdminPassword()">Update Password</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Add Admin &amp; Roles</div>
+            <div class="card-sub">Assign Super Admin or Admin Biasa access</div>
+          </div>
+        </div>
+        <div class="card-pad" style="border-bottom:1px solid var(--border);">
+          <div class="settings-grid">
+            <div class="field">
+              <label for="newAdminName">Admin Name</label>
+              <input class="input" id="newAdminName" type="text" placeholder="e.g. Hakim" />
+            </div>
+            <div class="field">
+              <label for="newAdminEmail">Admin Email</label>
+              <input class="input" id="newAdminEmail" type="email" placeholder="e.g. hakim@estamp.my" />
+            </div>
+            <div class="field">
+              <label>Role</label>
+              <div class="custom-select" id="adminRoleDropdown" style="width:100%;">
+                <button type="button" class="custom-select-trigger" id="adminRoleTrigger" style="height:38px; border-radius:var(--rad-md);">
+                  <span id="adminRoleLabel">Admin Biasa</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="custom-select-menu" id="adminRoleMenu" style="left:0; right:0;">
+                  <button type="button" class="custom-select-opt selected" data-value="Admin Biasa">Admin Biasa</button>
+                  <button type="button" class="custom-select-opt" data-value="Super Admin">Super Admin</button>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="newAdminPw">Temporary Password</label>
+              <input class="input" id="newAdminPw" type="password" placeholder="Minimum 6 characters" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-accent" onclick="addNewAdmin()">+ Add Admin</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminsBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -1810,11 +1880,10 @@
   <script>
     // ── Data Store ──
     let orders = [
-      { id: 895, customer: 'naqibimannn', email: 'naqibimannn@gmail.com', docType: 'Tenancy Agreement', amount: 80.00, stampDuty: 60.00, processingFee: 20.00, paid: true, isFirstOrder: false, status: 'New', gateway: 'FPX', date: '24 Nov 2026', step: 3, progress: 50, eInvoice: { requested: true, issued: false, entityName: 'Naqib Iman Sdn Bhd', tin: 'C25849102030', regNo: '202101045821 (1446121-K)', msic: '68101 · Real Estate', email: 'naqibimannn@gmail.com', phone: '+60 11-1208 5054', address: 'No. 18, Jalan Sentral 3, Taman Sentral, 47500 Subang Jaya, Selangor' } },
-      { id: 894, customer: 'Siti Nurhaliza', email: 'siti.nur@company.my', docType: 'Service Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: true, isFirstOrder: true, status: 'Sent to LHDN', gateway: 'DuitNow QR', date: '24 Nov 2026', step: 4, progress: 68, eInvoice: { requested: true, issued: false, entityName: 'SNP Productions Sdn Bhd', tin: 'C11294857010', regNo: '201801022910 (1284930-M)', msic: '90001 · Creative Arts', email: 'accounts@company.my', phone: '+60 12-345 6789', address: 'Level 12, Menara Mustapha Kamal, 47820 Petaling Jaya, Selangor' } },
-      { id: 893, customer: 'naqibimannn', email: 'naqibimannn@gmail.com', docType: 'NDA Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: false, isFirstOrder: false, status: 'Awaiting Payment', gateway: 'FPX', date: '23 Nov 2026', step: 2, progress: 35, eInvoice: { requested: false } },
-      { id: 892, customer: 'Farid Kamil', email: 'farid.k@gmail.com', docType: 'Loan Agreement', amount: 55.00, stampDuty: 35.00, processingFee: 20.00, paid: false, isFirstOrder: true, status: 'Auto-Cancelled', gateway: 'Card', date: '22 Nov 2026', step: 1, progress: 15, eInvoice: { requested: false } },
-      { id: 891, customer: 'Amira Othman', email: 'amira@studio.my', docType: 'General Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: true, isFirstOrder: true, status: 'Completed', gateway: 'CHIP Collect', date: '21 Nov 2026', step: 6, progress: 100, adjNo: 'LHDN-2026-891004', eInvoice: { requested: true, issued: true, entityName: 'Amira Studio Enterprise', tin: 'IG19482736100', regNo: '940512-14-5822', msic: '74101 · Design Activities', email: 'amira@studio.my', phone: '+60 19-888 2211', address: 'Unit 5-02, Plaza Damas, Sri Hartamas, 50480 Kuala Lumpur' } }
+      { id: 895, customer: 'naqibimannn', email: 'naqibimannn@gmail.com', docType: 'Tenancy Agreement', amount: 80.00, stampDuty: 60.00, processingFee: 20.00, paid: true, isFirstOrder: false, status: 'New', gateway: 'FPX', date: '24 Nov 2026', step: 3, progress: 50, docDownloaded: false, docPayComplete: false, eInvoice: { requested: true, issued: false, entityName: 'Naqib Iman Sdn Bhd', tin: 'C25849102030', regNo: '202101045821 (1446121-K)', msic: '68101 · Real Estate', email: 'naqibimannn@gmail.com', phone: '+60 11-1208 5054', address: 'No. 18, Jalan Sentral 3, Taman Sentral, 47500 Subang Jaya, Selangor' } },
+      { id: 894, customer: 'Siti Nurhaliza', email: 'siti.nur@company.my', docType: 'Service Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: true, isFirstOrder: true, status: 'Sent to LHDN', gateway: 'DuitNow QR', date: '24 Nov 2026', step: 4, progress: 68, docDownloaded: true, docPayComplete: false, eInvoice: { requested: true, issued: false, entityName: 'SNP Productions Sdn Bhd', tin: 'C11294857010', regNo: '201801022910 (1284930-M)', msic: '90001 · Creative Arts', email: 'accounts@company.my', phone: '+60 12-345 6789', address: 'Level 12, Menara Mustapha Kamal, 47820 Petaling Jaya, Selangor' } },
+      { id: 893, customer: 'naqibimannn', email: 'naqibimannn@gmail.com', docType: 'NDA Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: false, isFirstOrder: false, status: 'Awaiting Payment', gateway: 'FPX', date: '23 Nov 2026', step: 2, progress: 35, docDownloaded: false, docPayComplete: false, eInvoice: { requested: false } },
+      { id: 891, customer: 'Amira Othman', email: 'amira@studio.my', docType: 'General Agreement', amount: 30.00, stampDuty: 10.00, processingFee: 20.00, paid: true, isFirstOrder: true, status: 'Completed', gateway: 'CHIP Collect', date: '21 Nov 2026', step: 6, progress: 100, docDownloaded: true, docPayComplete: true, adjNo: 'LHDN-2026-891004', eInvoice: { requested: true, issued: true, entityName: 'Amira Studio Enterprise', tin: 'IG19482736100', regNo: '940512-14-5822', msic: '74101 · Design Activities', email: 'amira@studio.my', phone: '+60 19-888 2211', address: 'Unit 5-02, Plaza Damas, Sri Hartamas, 50480 Kuala Lumpur' } }
     ];
 
     let activeUsers = [
@@ -1842,9 +1911,15 @@
 
     let dashStatusFilter = 'all';
     let simScenario = 'first_paid';
+    let newAdminRole = 'Admin Biasa';
     let uploadTargetOrderId = null;
     let currentModalOrderId = null;
     let currentModalTab = 'overview';
+
+    let adminAccounts = [
+      { name: 'Ruzaini', email: 'ruzaini@estamp.my', role: 'Super Admin' },
+      { name: 'Aina', email: 'aina@estamp.my', role: 'Admin Biasa' }
+    ];
 
     const PAGE_SIZE = 4;
     const pageState = { fullOrders: 1, unpaid: 1, users: 1, rates: 1, invoices: 1, logs: 1 };
@@ -1972,7 +2047,7 @@
       document.getElementById('navUnpaidCount').textContent = unpaidOrders.length;
       document.getElementById('navUserCount').textContent = activeUsers.length;
       document.getElementById('navLogCount').textContent = activityLogs.length;
-      document.getElementById('notifCount').textContent = newCount;
+      updateNotifBadge();
 
       renderOrderTables();
       renderUnpaidTable();
@@ -1980,6 +2055,7 @@
       renderRates();
       renderInvoices();
       renderLogs();
+      renderAdmins();
     }
 
     function dashOrderRowHtml(o) {
@@ -2043,10 +2119,6 @@
           <td class="nowrap"><span class="badge ${badgeClass(o.status)}">${o.status}</span></td>
           <td class="nowrap">
             <div class="action-cell">
-              ${o.status !== 'Auto-Cancelled'
-                ? `<button type="button" class="btn btn-accent" onclick="sendPaymentLink(${o.id})">Send Payment Link</button>
-                   <button type="button" class="btn btn-green" onclick="markPaid(${o.id})">Mark Paid</button>`
-                : `<button type="button" class="btn btn-pill" onclick="restoreOrder(${o.id})">Restore</button>`}
               <button type="button" class="btn btn-red" onclick="deleteOrder(${o.id})">Delete</button>
             </div>
           </td>
@@ -2061,7 +2133,7 @@
             <div style="font-size:13px; font-weight:600; color:var(--ink);">${u.name}</div>
             <div style="font-size:11.5px; color:var(--ink-2);">${u.email} · ${u.origin}</div>
           </div>
-          <span class="badge green">${u.pwState}</span>
+          <span class="badge ${u.suspended ? 'red' : 'green'}">${u.suspended ? 'Suspended' : u.pwState}</span>
         </div>
       `).join('');
 
@@ -2071,8 +2143,8 @@
           <td>${u.email}<div class="rule-note num">${u.phone}</div></td>
           <td class="nowrap"><span class="badge blue">${u.origin}</span></td>
           <td class="num nowrap"><strong>${u.ordersCount}</strong></td>
-          <td class="nowrap"><span class="badge ${u.pwState === 'Active' ? 'green' : 'amber'}">${u.pwState}</span></td>
-          <td class="nowrap"><button type="button" class="btn btn-pill" onclick="resetUserPw(${idx})">Reset Temp Password</button></td>
+          <td class="nowrap"><span class="badge ${u.suspended ? 'red' : (u.pwState === 'Active' ? 'green' : 'amber')}">${u.suspended ? 'Suspended' : u.pwState}</span></td>
+          <td class="nowrap"><button type="button" class="btn ${u.suspended ? 'btn-green' : 'btn-red'}" onclick="toggleSuspendUser(${idx})">${u.suspended ? 'Unsuspend' : 'Suspend Account'}</button></td>
         </tr>
       `, '<tr><td colspan="6" style="text-align:center; color:var(--ink-2); padding:24px;">No active users.</td></tr>');
     }
@@ -2118,6 +2190,78 @@
         '<div style="padding:24px; text-align:center; color:var(--ink-2);">No activity logs yet.</div>', 7);
     }
 
+    function renderAdmins() {
+      const tbody = document.getElementById('adminsBody');
+      if (!tbody) return;
+      tbody.innerHTML = adminAccounts.map((a, idx) => `
+        <tr>
+          <td><strong>${a.name}</strong></td>
+          <td>${a.email}</td>
+          <td class="nowrap"><span class="badge ${a.role === 'Super Admin' ? 'blue' : 'grey'}">${a.role}</span></td>
+          <td class="nowrap">
+            ${idx === 0
+              ? '<span class="rule-note">Primary Account</span>'
+              : `<button type="button" class="btn btn-red" onclick="removeAdmin(${idx})">Remove</button>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function saveAdminEmail() {
+      const email = document.getElementById('settingEmail').value.trim();
+      if (!email) {
+        showToast('Please enter a valid admin email.');
+        return;
+      }
+      adminAccounts[0].email = email;
+      addLog('Admin Email Updated', `Updated primary admin login email to ${email}.`, 'green');
+      showToast('Admin email updated.');
+    }
+
+    function saveAdminPassword() {
+      const curPw = document.getElementById('settingCurrentPw').value;
+      const newPw = document.getElementById('settingNewPw').value;
+      const confPw = document.getElementById('settingConfirmPw').value;
+
+      if (!curPw) { showToast('Please enter your current password.'); return; }
+      if (newPw.length < 6) { showToast('New password must be at least 6 characters.'); return; }
+      if (newPw !== confPw) { showToast('New password and confirmation do not match.'); return; }
+
+      document.getElementById('settingCurrentPw').value = '';
+      document.getElementById('settingNewPw').value = '';
+      document.getElementById('settingConfirmPw').value = '';
+      addLog('Admin Password Updated', 'Primary admin changed account password.', 'green');
+      showToast('Password updated.');
+    }
+
+    function addNewAdmin() {
+      const name = document.getElementById('newAdminName').value.trim();
+      const email = document.getElementById('newAdminEmail').value.trim();
+      const pw = document.getElementById('newAdminPw').value;
+      if (!name || !email) {
+        showToast('Please enter admin name and email.');
+        return;
+      }
+      if (pw.length < 6) {
+        showToast('Temporary password must be at least 6 characters.');
+        return;
+      }
+      adminAccounts.push({ name, email, role: newAdminRole });
+      document.getElementById('newAdminName').value = '';
+      document.getElementById('newAdminEmail').value = '';
+      document.getElementById('newAdminPw').value = '';
+      addLog(`New ${newAdminRole} Added`, `Added ${name} (${email}) as ${newAdminRole}.`, 'green');
+      showToast(`${name} added as ${newAdminRole}.`);
+    }
+
+    function removeAdmin(idx) {
+      const removed = adminAccounts[idx];
+      if (!removed) return;
+      adminAccounts.splice(idx, 1);
+      addLog('Admin Removed', `Removed ${removed.name} (${removed.role}).`, 'red');
+      showToast(`Removed admin ${removed.name}.`);
+    }
+
     // ── Admin Actions ──
     function addLog(title, desc, tone = 'accent') {
       activityLogs.unshift({ title, desc, time: 'Just now', tone });
@@ -2154,17 +2298,14 @@
     }
 
     function runAutoCancelRule() {
-      let count = 0;
-      orders.forEach(o => {
-        if (!o.paid && o.isFirstOrder && o.status !== 'Auto-Cancelled') {
-          o.status = 'Auto-Cancelled';
-          o.step = 1;
-          o.progress = 15;
-          count++;
-          addLog(`Order #${o.id} Auto-Cancelled`, `1st-time order by ${o.customer} had no payment within timeout.`, 'red');
-        }
-      });
-      showToast(count ? `Auto-cancelled ${count} unpaid 1st-time order(s).` : 'Checked: 2nd-time unpaid orders in existing accounts are kept open.');
+      const toCancel = orders.filter(o => !o.paid && o.isFirstOrder);
+      if (toCancel.length) {
+        orders = orders.filter(o => !(!o.paid && o.isFirstOrder));
+        toCancel.forEach(o => {
+          addLog(`Order #${o.id} Auto-Cancelled & Removed`, `1st-time order by ${o.customer} had no payment within timeout.`, 'red');
+        });
+      }
+      showToast(toCancel.length ? `Auto-cancelled & removed ${toCancel.length} unpaid 1st-time order(s).` : 'Checked: 2nd-time unpaid orders in existing accounts are kept open.');
     }
 
     function markPaid(id) {
@@ -2176,8 +2317,10 @@
       o.progress = 50;
       if (o.isFirstOrder && !activeUsers.some(u => u.email === o.email)) {
         activeUsers.unshift({ name: o.customer, email: o.email, phone: '+60 1x-xxx xxxx', origin: 'Auto-created (1st Payment)', ordersCount: 1, pwState: 'Temp Password Sent' });
+        addNotification('Payment Completed', `${o.customer} completed RM ${o.amount.toFixed(2)} for Order #${id}.`, id, 'paid');
         addLog(`Payment Verified & Account Auto-Created (#${id})`, `${o.customer} paid RM ${o.amount.toFixed(2)}.`, 'green');
       } else {
+        addNotification('Payment Completed', `${o.customer} completed RM ${o.amount.toFixed(2)} for Order #${id}.`, id, 'paid');
         addLog(`Payment Verified for Order #${id}`, `${o.customer} completed RM ${o.amount.toFixed(2)} payment.`, 'green');
       }
       renderAll();
@@ -2199,12 +2342,17 @@
       showToast(`Order #${id} restored.`);
     }
 
-    function resetUserPw(idx) {
+    function toggleSuspendUser(idx) {
       const u = activeUsers[idx];
       if (!u) return;
-      u.pwState = 'Temp Password Sent';
-      addLog(`Password Reset for ${u.name}`, `Admin sent one-time temporary password to ${u.email}.`, 'amber');
-      showToast(`Temporary password sent to ${u.email}.`);
+      u.suspended = !u.suspended;
+      if (u.suspended) {
+        addLog(`Account Suspended (${u.name})`, `Admin suspended ${u.email} due to suspicious activity.`, 'red');
+        showToast(`Account suspended for ${u.name} (suspicious activity).`);
+      } else {
+        addLog(`Account Restored (${u.name})`, `Admin lifted suspension on ${u.email}.`, 'green');
+        showToast(`Suspension lifted for ${u.name}.`);
+      }
     }
 
     // ── Order Details Modal (6-step tracker + tabs) ──
@@ -2279,8 +2427,8 @@
             <button type="button" class="btn btn-pill" onclick="downloadOrderDocument(${o.id})">Download</button>
           </div>
           <div style="padding:14px; background:var(--pill); border:1px solid var(--border); border-radius:var(--rad-md); display:flex; justify-content:space-between; align-items:center;">
-            <div><strong>LHDN Stamp Certificate</strong><div class="rule-note">${o.adjNo ? o.adjNo : 'Pending manual upload'}</div></div>
-            <button type="button" class="btn btn-green" onclick="triggerCertUpload(${o.id})">Upload Stamp Cert</button>
+            <div><strong>LHDN Stamp Certificate</strong><div class="rule-note">${o.adjNo ? o.adjNo : (o.docPayComplete ? 'Ready for upload' : 'Complete Doc & Payment first')}</div></div>
+            ${o.docPayComplete ? `<button type="button" class="btn btn-green" onclick="triggerCertUpload(${o.id})">Upload Stamp Cert</button>` : '<span class="badge grey">Locked</span>'}
           </div>
         `;
       } else {
@@ -2317,11 +2465,27 @@
         }
       }
 
-      document.getElementById('modalFoot').innerHTML = `
+      const isIncompletePay = o.status === 'Awaiting Payment' && !o.paid;
+      const incompleteBtnsHtml = !o.docPayComplete ? `
         <button type="button" class="btn ${o.status === 'Incomplete Document' ? 'btn-pill' : 'btn-amber'}" onclick="markIncompleteDoc(${o.id}); renderOrderModalBody();">${o.status === 'Incomplete Document' ? 'Cancel Incomplete' : 'Incomplete Doc'}</button>
-        <button type="button" class="btn btn-red" onclick="openIncompletePayModal(${o.id})">Incomplete Payment</button>
-        <button type="button" class="btn btn-pill" onclick="downloadOrderDocument(${o.id})">Download Document</button>
-        <button type="button" class="btn btn-green" onclick="triggerCertUpload(${o.id})">Upload Stamp Cert</button>
+        ${isIncompletePay
+          ? `<button type="button" class="btn btn-pill" onclick="cancelIncompletePayment(${o.id})">Cancel Incomplete Pay</button>`
+          : `<button type="button" class="btn btn-red" onclick="openIncompletePayModal(${o.id})">Incomplete Payment</button>`}
+      ` : '';
+
+      const workflowBtnsHtml = o.docPayComplete
+        ? `
+          <button type="button" class="btn btn-pill" onclick="reverseDocPayComplete(${o.id})">Reverse Complete</button>
+          <button type="button" class="btn btn-green" onclick="triggerCertUpload(${o.id})">Upload Stamp Cert</button>
+        `
+        : (o.docDownloaded
+          ? `<button type="button" class="btn btn-accent" onclick="markDocPayComplete(${o.id})">Doc / Payment Complete</button>`
+          : '');
+
+      document.getElementById('modalFoot').innerHTML = `
+        ${incompleteBtnsHtml}
+        ${!o.docPayComplete ? `<button type="button" class="btn btn-pill" onclick="downloadOrderDocument(${o.id})">Download Document</button>` : ''}
+        ${workflowBtnsHtml}
       `;
     }
 
@@ -2358,6 +2522,10 @@
         showToast('Please enter a reason for incomplete payment.');
         return;
       }
+      o.prevPayPaid = o.paid;
+      o.prevPayStatus = o.status;
+      o.prevPayStep = o.step;
+      o.prevPayProgress = o.progress;
       o.paid = false;
       o.status = 'Awaiting Payment';
       o.step = 2;
@@ -2367,6 +2535,49 @@
       closeIncompletePayModal();
       renderOrderModalBody();
       showToast(`Order #${o.id} marked as Incomplete Payment.`);
+    }
+
+    function cancelIncompletePayment(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      o.paid = o.prevPayPaid !== undefined ? o.prevPayPaid : true;
+      o.status = o.prevPayStatus || (o.docDownloaded ? 'Sent to LHDN' : 'New');
+      o.step = o.prevPayStep || (o.docDownloaded ? 4 : 3);
+      o.progress = o.prevPayProgress || (o.docDownloaded ? 68 : 50);
+      o.incompletePayReason = '';
+      addLog(`Order #${id} Incomplete Payment Cancelled`, `Admin cancelled Incomplete Payment flag for ${o.customer}.`, 'accent');
+      renderOrderModalBody();
+      showToast(`Incomplete Payment cancelled for Order #${id}.`);
+    }
+
+    function markDocPayComplete(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      o.docPayComplete = true;
+      o.paid = true;
+      o.incompletePayReason = '';
+      if (o.status === 'Incomplete Document' || o.status === 'Awaiting Payment' || o.status === 'New') {
+        o.status = 'Sent to LHDN';
+      }
+      o.step = Math.max(o.step, 5);
+      o.progress = Math.max(o.progress, 85);
+      addLog(`Doc & Payment Complete (#${id})`, `Admin verified document & payment for ${o.customer}. Ready for Stamp Cert upload.`, 'green');
+      renderOrderModalBody();
+      showToast(`Order #${id} marked Doc & Payment Complete.`);
+    }
+
+    function reverseDocPayComplete(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      o.docPayComplete = false;
+      if (o.status === 'Completed') {
+        o.status = 'Sent to LHDN';
+      }
+      o.step = 4;
+      o.progress = 68;
+      addLog(`Order #${id} Complete Reversed`, `Admin reversed Doc / Payment Complete for ${o.customer}.`, 'amber');
+      renderOrderModalBody();
+      showToast(`Reversed complete status for Order #${id}.`);
     }
 
     function issueEinvoice(id) {
@@ -2381,9 +2592,10 @@
     function downloadOrderDocument(id) {
       const o = orders.find(x => x.id === id);
       if (!o) return;
+      o.docDownloaded = true;
       o.status = 'Sent to LHDN';
-      o.step = 4;
-      o.progress = 68;
+      o.step = Math.max(o.step, 4);
+      o.progress = Math.max(o.progress, 68);
       addLog(`Document Downloaded & Sent to LHDN (#${id})`, `Admin downloaded ${o.docType} and updated progress to Sent to LHDN.`, 'accent');
       renderOrderModalBody();
       showToast(`Downloading document for #${id} · Status updated to Sent to LHDN.`);
@@ -2401,7 +2613,7 @@
         o.progress = 100;
         o.adjNo = `LHDN-2026-${o.id}099`;
         addLog(`Stamp Cert Uploaded (#${o.id})`, `Uploaded "${file.name}". Synced to customer portal.`, 'green');
-        closeOrderModal();
+        renderOrderModalBody();
         showToast(`Certificate uploaded for #${o.id}.`);
       }
       e.target.value = '';
@@ -2460,6 +2672,7 @@
     setupDropdown('gaugeDropdown', 'gaugeTrigger', 'gaugeLabel', 'gaugeMenu', val => { showToast(`Gauge scope: ${val}`); });
     setupDropdown('dashStatusDropdown', 'dashStatusTrigger', 'dashStatusLabel', 'dashStatusMenu', val => { dashStatusFilter = val; renderOrderTables(); });
     setupDropdown('simDropdown', 'simTrigger', 'simLabel', 'simMenu', val => { simScenario = val; });
+    setupDropdown('adminRoleDropdown', 'adminRoleTrigger', 'adminRoleLabel', 'adminRoleMenu', val => { newAdminRole = val; });
 
     // ── Global Search Dropdown ──
     const searchDropdown = document.getElementById('globalSearchDropdown');
@@ -2523,7 +2736,32 @@
     // ── Notification Dropdown ──
     const notifWrap = document.getElementById('notifWrap');
     const notifDropdown = document.getElementById('notifDropdown');
-    let notifReadAll = false;
+
+    let notifications = [
+      { id: 1, orderId: 895, type: 'doc', title: 'New Document Uploaded (#895)', desc: 'naqibimannn uploaded a new Tenancy Agreement PDF.', time: '2m ago', unread: true },
+      { id: 2, orderId: 894, type: 'paid', title: 'Payment Completed (#894)', desc: 'Siti Nurhaliza completed RM 30.00 via DuitNow QR.', time: '18m ago', unread: true },
+      { id: 3, orderId: 891, type: 'paid', title: 'Payment Completed (#891)', desc: 'Amira Othman completed RM 30.00 via CHIP Collect.', time: '2d ago', unread: false }
+    ];
+
+    function updateNotifBadge() {
+      const unreadCount = notifications.filter(n => n.unread).length;
+      const badge = document.getElementById('notifCount');
+      badge.textContent = unreadCount;
+      badge.style.display = unreadCount > 0 ? 'grid' : 'none';
+    }
+
+    function addNotification(title, desc, orderId, type = 'doc') {
+      notifications.unshift({
+        id: Date.now(),
+        orderId,
+        type,
+        title: `${title} (#${orderId})`,
+        desc,
+        time: 'Just now',
+        unread: true
+      });
+      updateNotifBadge();
+    }
 
     function closeNotifDropdown() { notifDropdown.classList.remove('open'); }
 
@@ -2536,34 +2774,35 @@
     }
 
     function markAllNotifsRead() {
-      notifReadAll = true;
-      document.getElementById('notifCount').style.display = 'none';
+      notifications.forEach(n => { n.unread = false; });
+      updateNotifBadge();
       renderNotifDropdown();
       showToast('All notifications marked as read.');
     }
 
-    function openNotifItem(orderId) {
+    function openNotifItem(notifId, orderId) {
+      const n = notifications.find(x => x.id === notifId);
+      if (n) n.unread = false;
+      updateNotifBadge();
       closeNotifDropdown();
       if (orderId) openOrderModal(orderId);
       else switchView('logs', 'Activity Log');
     }
 
     function renderNotifDropdown() {
-      const items = orders.slice(0, 5).map((o, idx) => {
-        const isUnread = !notifReadAll && idx < 2;
-        return `
-          <button type="button" class="notif-item" onclick="openNotifItem(${o.id})">
-            <span class="notif-dot ${isUnread ? '' : 'read'}"></span>
-            <div style="flex:1; min-width:0;">
-              <div style="display:flex; justify-content:space-between; gap:8px;">
-                <strong style="font-size:12.5px; color:var(--ink);">Order #${o.id} · ${o.status}</strong>
-                <span class="num" style="font-size:11px; color:var(--ink-3);">${o.date}</span>
-              </div>
-              <div style="font-size:11.5px; color:var(--ink-2); margin-top:2px;">${o.customer} — ${o.docType} (RM ${o.amount.toFixed(2)})</div>
+      const items = notifications.slice(0, 8).map(n => `
+        <button type="button" class="notif-item" onclick="openNotifItem(${n.id}, ${n.orderId})">
+          <span class="notif-dot ${n.unread ? '' : 'read'}"></span>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:12.5px; color:var(--ink);">${n.title}</strong>
+              <span class="badge ${n.type === 'paid' ? 'green' : 'blue'}" style="height:20px; font-size:10px; padding:0 7px;">${n.type === 'paid' ? 'Paid' : 'New Doc'}</span>
             </div>
-          </button>
-        `;
-      }).join('');
+            <div style="font-size:11.5px; color:var(--ink-2); margin-top:2px;">${n.desc}</div>
+            <div class="num" style="font-size:10.5px; color:var(--ink-3); margin-top:2px;">${n.time}</div>
+          </div>
+        </button>
+      `).join('');
 
       notifDropdown.innerHTML = `
         <div class="notif-head">
